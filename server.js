@@ -2,7 +2,7 @@ const { WebSocketServer } = require('ws');
 const wss = new WebSocketServer({ port: process.env.PORT || 8080 });
 const rooms = new Map();
 
-wss.on('connection', ws => {
+wss.on('connection', ws => {ws._id = Math.random().toString(36).slice(2, 9);
   let room = null;
   ws.on('message', msg => {
     try {
@@ -13,7 +13,7 @@ wss.on('connection', ws => {
         rooms.get(room).add(ws);
         broadcast(room, { t: 'sys', msg: 'Игрок вошёл' }, ws);
       } else if (room && data.t === 'state') {
-        broadcast(room, { ...data }, ws);
+        broadcast(room, { ...data, id: ws._id }, ws);
       }
     } catch (e) {}
   });
